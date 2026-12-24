@@ -27,7 +27,7 @@ main{position:relative;height:100%;max-width:540px;margin:auto;display:flex;flex
 #bar{height:6px;margin:10px 16px 0;border-radius:3px;background:var(--deep);overflow:hidden}
 #bar i{display:block;height:100%;width:100%;background:var(--gold);transform:scaleX(0);transform-origin:0 0}
 #stage{position:relative;height:27%;flex:none}
-#guy{position:absolute;left:50%;bottom:0;height:98%;transform:translateX(-50%)}
+#guy{position:absolute;left:50%;bottom:0;height:98%;transform:translateX(-50%);overflow:visible;clip-path:inset(-20px -60px -3px)}
 #combo{position:absolute;right:16px;top:14px;text-align:right;line-height:1}
 #combo b{font-size:40px;display:block}
 #judge{position:absolute;left:16px;top:18px;font-size:26px}
@@ -51,9 +51,8 @@ main{position:relative;height:100%;max-width:540px;margin:auto;display:flex;flex
 <div id="stage">
 <svg id="guy" viewBox="0 0 240 220" role="img" aria-label="흰 패딩을 입고 노래하는 캐릭터">
 <g id="body">
-<path d="M18 220Q14 160 66 140L174 140Q226 160 222 220Z" fill="#fff"/><path d="M174 140Q226 160 222 220H176Q190 180 166 142Z" fill="#dcd9e2"/>
+<path d="M18 230V220Q14 160 66 140L174 140Q226 160 222 220V230Z" fill="#fff"/><path d="M174 140Q226 160 222 220H176Q190 180 166 142Z" fill="#dcd9e2"/>
 <path d="M26 182Q70 196 112 178M128 178Q170 196 214 182" fill="none" stroke="#c9c5d3" stroke-width="4" stroke-linecap="round"/>
-<path d="M50 146L176 220H150L38 156Z" fill="#2b2430"/>
 <path d="M120 12C66 12 50 58 54 100C57 140 84 158 120 158S183 140 186 100C190 58 174 12 120 12Z" fill="#fff"/>
 <path d="M150 18C184 36 190 72 186 100C183 140 156 158 120 158C160 146 176 90 150 18Z" fill="#dcd9e2"/>
 <path d="M60 64Q74 58 76 44M57 104Q70 106 78 118M182 64Q168 58 166 44M184 104Q172 106 164 118" fill="none" stroke="#c9c5d3" stroke-width="4" stroke-linecap="round"/>
@@ -64,9 +63,11 @@ main{position:relative;height:100%;max-width:540px;margin:auto;display:flex;flex
 <g id="eyes" fill="#2b2430"><ellipse cx="101" cy="102" rx="5" ry="7"/><ellipse cx="139" cy="102" rx="5" ry="7"/></g>
 <g id="smile" display="none"><path d="M109 121Q120 130 131 121" fill="none" stroke="#8f1220" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="86" cy="113" rx="11" ry="8" fill="#f2977f"/><ellipse cx="154" cy="113" rx="11" ry="8" fill="#f2977f"/></g>
 <ellipse id="mouth" cx="120" cy="124" rx="7" ry="3" fill="#8f1220"/>
-<path d="M120 146V206" stroke="#8d8796" stroke-width="4"/><circle cx="120" cy="150" r="5" fill="#8d8796"/>
-<g transform="rotate(-24 172 160)"><rect x="165" y="146" width="15" height="52" rx="6" fill="#2b2430"/><circle cx="172" cy="138" r="15" fill="#ffc94a"/><path d="M160 134H185M161 143H184" stroke="#c98a12" stroke-width="2"/></g>
-<ellipse cx="182" cy="184" rx="19" ry="15" fill="#fff"/><ellipse cx="172" cy="176" rx="10" ry="8" fill="#f7cfae"/>
+<path d="M120 146V228" stroke="#8d8796" stroke-width="4"/><circle cx="120" cy="150" r="5" fill="#8d8796"/>
+<path d="M50 146L193 230H167L38 156Z" fill="#2b2430"/>
+<path d="M222 222L192 192" stroke="#c9c5d3" stroke-width="42" stroke-linecap="round"/><path d="M222 222L192 192" stroke="#fff" stroke-width="37" stroke-linecap="round"/><path d="M212 184Q204 200 188 207" fill="none" stroke="#c9c5d3" stroke-width="4" stroke-linecap="round"/>
+<g transform="rotate(-24 172 160)"><rect x="164" y="148" width="16" height="58" rx="6" fill="#5c1226"/><rect x="162" y="148" width="20" height="6" rx="3" fill="#d9b8a0"/><circle cx="172" cy="136" r="16" fill="#8a1c38"/><path d="M158 131H186M157 139H187M167 121V151M177 121V151" stroke="#b5475f" stroke-width="1.6"/><path d="M162 129Q165 124 170 123" fill="none" stroke="#e59aa9" stroke-width="3" stroke-linecap="round"/>
+<rect x="157" y="165" width="31" height="31" rx="12" fill="#f7cfae"/><path d="M158 173H173M157 181H173M158 189H173" stroke="#dd9f7c" stroke-width="2" stroke-linecap="round"/><path d="M184 176Q180 166 171 165" fill="none" stroke="#dd9f7c" stroke-width="11" stroke-linecap="round"/><path d="M184 176Q180 166 171 165" fill="none" stroke="#f7cfae" stroke-width="8" stroke-linecap="round"/></g>
 </g></svg>
 <b id="judge"></b><div id="combo"></div>
 </div>
