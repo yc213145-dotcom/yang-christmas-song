@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <title>양크리스마스송</title>
-<meta name="claude:search" content="A four-lane Christmas rhythm game set to a short sung recording. Winter emoji notes fall in time with the song; the player taps lanes or presses D F J K, holds long notes, and gets a score and a rank. A zigzag sled section asks for a sliding finger. A button switches the scene between day and night. Snow falls over a Seoul shopping street with a decorated tree, dressed for Christmas while a cartoon singer in a white puffer jacket smiles softly at good timing. Also: beat game, tap game, 리듬게임.">
+<meta name="claude:search" content="A Christmas rhythm game with four lanes, or six on the hardest level, set to a short sung recording. Winter emoji notes fall in time with the song; the player taps lanes or presses D F J K (S D F J K L for six lanes), holds long notes, and gets a score and a rank. A zigzag sled section asks for a sliding finger. A button switches the scene between day and night. Snow falls over a Seoul shopping street with a decorated tree, dressed for Christmas while a cartoon singer in a white puffer jacket smiles softly at good timing. Also: beat game, tap game, 리듬게임.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
 <style>
@@ -72,7 +72,7 @@ main{position:relative;height:100%;max-width:540px;margin:auto;display:flex;flex
 <b id="judge"></b><div id="combo"></div>
 </div>
 <svg id="bank" viewBox="0 0 540 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12Q60 -4 130 8T270 7T410 8T540 9V17Q515 28 480 18T400 20T310 17T220 21T130 17T50 21T0 17Z" fill="#fff"/><path d="M0 17Q25 26 50 21T130 17T220 21T310 17T400 20T480 18T540 17V14Q500 24 470 15T390 16T300 13T215 17T125 13T50 17T0 13Z" fill="#c9dcec"/></svg>
-<canvas id="c" aria-label="네 줄 리듬게임 판. D F J K 키로 연주"></canvas>
+<canvas id="c" aria-label="리듬게임 판. D F J K 키로 연주, 핵매운맛은 S D F J K L"></canvas>
 </main>
 <canvas id="snow" aria-hidden="true"></canvas>
 <style>
@@ -83,6 +83,7 @@ main{position:relative;height:100%;max-width:540px;margin:auto;display:flex;flex
 .card p{margin:10px 0}.small{font-size:14px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .card button{background:var(--red);color:#fff;font-size:19px;min-height:54px;border-radius:27px;padding:6px 10px;line-height:1.2}
+.card #hell{background:#5c1226;margin-top:10px}.card #hell+p{margin:6px 0 0}
 .card .q{background:#dbe9f3;color:var(--ink)}.wide{width:100%;margin-top:10px}
 .sync{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:14px}
 .sync button{min-height:44px;width:48px;padding:0}.sync span{width:128px;font-size:15px}
@@ -95,6 +96,8 @@ main{position:relative;height:100%;max-width:540px;margin:auto;display:flex;flex
 <p>떨어지는 이모지가 빨간 선에 닿을 때<br>그 줄을 톡! 긴 꼬리는 꾹, 썰매길은 손가락으로 따라가기</p>
 <p class="small" id="msg">컴퓨터는 D F J K 키 · 아이폰은 무음 모드 해제</p>
 <div class="row"><button id="easy">순한맛</button><button id="hard">매운맛</button></div>
+<button id="hell" class="wide">핵매운맛 🔥 버튼 6개</button>
+<p class="small">핵매운맛은 S D F J K L 키</p>
 <button id="auto" class="q wide">자동 연주 구경하기</button>
 <button id="sky" class="q wide">배경: 낮 ☀️</button>
 <div class="sync"><button class="q" id="sm" aria-label="판정 빠르게">−</button><span id="sv"></span><button class="q" id="sp" aria-label="판정 늦게">+</button></div>
@@ -134,8 +137,23 @@ const LINES=[[0,['🎅🏻','🎄']],[2.4,['❄️','⛄']],[4.5,['🎁','🔔']
 /* note times measured from the recording */
 const BEAT=[1.34,1.9,2.33,2.89,3.31,3.94,4.44,4.98,5.5,6.2,6.68,7.13,10.31,10.88,11.44,11.94,12.47,13.03,13.53,14,14.54,17.8,18.32,18.78,19.32,19.93,20.47,21.01,21.51,22.09,22.63,23.09,23.55,24.03,24.6,26.45,26.8,27.26,27.86,28.41,28.92,29.36];
 const FAST=[.72,.94,1.18,1.5,1.9,2.14,2.32,2.62,2.89,3.08,3.29,3.73,3.92,4.42,4.71,4.98,5.5,5.78,6.2,6.42,6.68,7.13,7.36,9.73,10.04,10.31,10.46,10.84,11.16,11.54,11.81,12.23,12.47,12.72,12.92,13.22,13.41,13.68,13.98,14.23,14.48,17.52,17.73,18.03,18.32,18.74,19.01,19.32,19.71,19.93,20.22,20.46,20.75,21.12,21.51,21.83,22.09,22.37,22.63,22.89,23.09,23.55,23.8,24.03,24.6,24.83,26.31,26.62,26.91,27.12,27.56,27.75,27.99,28.22,28.41,28.68,28.92,29.22,29.54];
-const HOLD=[[7.72,9.4],[25.18,26]],ZIG={easy:[0,2,1,3,1,2,0],hard:[0,2,3,1,0,2,3,1,0,2,3,1,0]},Z0=15.12,Z1=17.2,LEN=30.4,LEAD=2.6;
+const HOLD=[[7.72,9.4],[25.18,26]],ZIG={easy:[0,2,1,3,1,2,0],hard:[0,2,3,1,0,2,3,1,0,2,3,1,0],hell:[0,3,5,2,0,3,5,2,0,3,5,2,0]},Z0=15.12,Z1=17.2,LEN=30.4,LEAD=2.6;
 const lineAt=t=>{let k=0;LINES.forEach((l,i)=>{if(t>=l[0]-.05)k=i});return k};
+/* six-lane chart: extra notes in the gaps, left+right chords, taps during holds */
+function hellChart(){
+  let s=6;const rnd=()=>(s=(s*16807)%2147483647)/2147483647,pick=(a,no)=>{const b=a.filter(x=>!no.includes(x));return b[rnd()*b.length|0]};
+  const L=[0,1,2],R=[3,4,5],busy=t=>t>Z0-.45&&t<Z1+.2||HOLD.some(h=>t>h[0]-.05&&t<h[1]+.05),ts=[...FAST];
+  FAST.forEach((t,i)=>{const d=FAST[i+1]-t,m=t+d/2;if(d>.36&&d<.75&&!busy(m))ts.push(+m.toFixed(3))});ts.sort((a,b)=>a-b);
+  const out=[];let used=[],side=0,last=-9,k0=-1;
+  ts.forEach((t,i)=>{const k=lineAt(t),em=LINES[k][1],gap=t-last;side=rnd()<.8?1-side:side;
+    const l=pick(side?R:L,gap<.5?used:[]);out.push({t,e:0,l,g:em[i%2]});used=[l];
+    if(k!==k0||gap>.27&&rnd()<.45){const m=pick(side?L:R,[]);out.push({t,e:0,l:m,g:em[1-i%2]});used.push(m)}
+    last=t;k0=k});
+  HOLD.forEach(([a,b],i)=>{const em=LINES[lineAt(a)][1],h=i?4:1;out.push({t:a,e:b,l:h,g:em[0]});let q=-1;
+    for(let t=a+.28;t<b-.15;t+=.28){q=pick(i?L:R,[q]);out.push({t,e:0,l:q,g:em[1]})}});
+  ZIG.hell.forEach((l,i,z)=>out.push({t:Z0+(Z1-Z0)*i/(z.length-1),e:0,l,z:1}));
+  return out.sort((a,b)=>a.t-b.t);
+}
 function chart(hard){
   let s=hard?77:23;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
   const ev=[...(hard?FAST:BEAT).map(t=>[t,0]),...HOLD].sort((a,b)=>a[0]-b[0]),out=[];let last=-1,prevLine=-1;
@@ -155,7 +173,7 @@ let night=false;
 const setSky=()=>{night=store.bg===2;document.documentElement.classList.toggle('night',night);$('sky').textContent=night?'배경: 밤 🌙':'배경: 낮 ☀️'};
 $('sky').onclick=()=>{store.bg=night?1:2;save();setSky()};setSky();
 const showHome=()=>{$('sv').textContent='박자 보정 '+(store.off>0?'+':'')+store.off+'ms';
-  $('best').textContent=store.best.easy||store.best.hard?`최고 점수  순한맛 ${(store.best.easy||0).toLocaleString()} · 매운맛 ${(store.best.hard||0).toLocaleString()}`:'박자가 어긋나면 − + 로 맞춰요 (블루투스 이어폰)'};
+  $('best').textContent=Object.keys(store.best).length?'최고 점수  '+[['easy','순한맛'],['hard','매운맛'],['hell','핵매운맛']].filter(([k])=>store.best[k]).map(([k,n])=>n+' '+store.best[k].toLocaleString()).join(' · '):'박자가 어긋나면 − + 로 맞춰요 (블루투스 이어폰)'};
 $('sm').onclick=()=>{store.off=Math.max(-300,store.off-20);save();showHome()};
 $('sp').onclick=()=>{store.off=Math.min(300,store.off+20);save();showHome()};
 
@@ -166,7 +184,8 @@ async function load(){ac=ac||new (window.AudioContext||window.webkitAudioContext
 function ding(j){const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type='triangle';o.frequency.value=j===0?1568:j===1?1175:784;g.gain.setValueAtTime(.11,n);g.gain.exponentialRampToValueAtTime(.001,n+.12);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+.13)}
 
 /* game state */
-let mode='easy',auto=false,play=false,notes=[],units=1,sum=0,combo=0,maxC=0,cnt=[0,0,0,0],held=[0,0,0,0],glow=[0,0,0,0],fx=[],jt=-9,mouth=0,sad=-9e3,joy=-9e3,run=0;
+const NAME={easy:'순한맛🍼',hard:'매운맛🌶️',hell:'핵매운맛🔥'},KEYS={4:'DFJK',6:'SDFJKL'},ZERO=()=>[0,0,0,0,0,0];
+let N=4,mode='easy',auto=false,play=false,notes=[],units=1,sum=0,combo=0,maxC=0,cnt=[0,0,0,0],held=ZERO(),glow=ZERO(),fx=[],jt=-9,mouth=0,sad=-9e3,joy=-9e3,run=0;
 const WIN=[.075,.135,.2],VAL=[1,.7,.35],JN=['찢었다!','좋아!','아깝…','놓침'],JC=['#c4212f','#17604a','#24597d','#6b4a3a'];
 const now=()=>ac?ac.currentTime-t0-(ac.outputLatency||0)-store.off/1000:-LEAD;
 function hud(){$('score').textContent=Math.round(sum/units*1e6).toLocaleString();$('combo').innerHTML=combo>2?`<b>${combo}</b>콤보`:''}
@@ -181,8 +200,8 @@ function release(l){held[l]=0;if(!play)return;const t=now();for(const n of notes
 async function start(m,a){const id=++run;$('msg').textContent='노래 불러오는 중…';
   try{await load()}catch{$('msg').textContent='노래를 불러오지 못했어요. 새로고침하고 다시 눌러 주세요';return}
   if(id!==run)return;$('msg').textContent='컴퓨터는 D F J K 키 · 아이폰은 무음 모드 해제';
-  mode=m;auto=a;stop();notes=chart(m==='hard');units=notes.length+notes.filter(n=>n.e).length;
-  sum=combo=maxC=0;cnt=[0,0,0,0];held=[0,0,0,0];fx=[];$('judge').textContent='';
+  mode=m;auto=a;stop();N=m==='hell'?6:4;spr={};notes=m==='hell'?hellChart():chart(m==='hard');units=notes.length+notes.filter(n=>n.e).length;
+  sum=combo=maxC=0;cnt=[0,0,0,0];held=ZERO();ptr.clear();fx=[];$('judge').textContent='';
   src=ac.createBufferSource();src.buffer=buf;src.connect(ac.destination);t0=ac.currentTime+LEAD;src.start(t0);
   ['home','end','paused'].forEach(i=>$(i).hidden=true);play=true;hud()}
 function stop(){play=false;if(src){try{src.stop()}catch{}src=null}}
@@ -195,21 +214,21 @@ function finish(){stop();const p=Math.round(sum/units*1e6),full=!cnt[3];
   $('rank').textContent=r;$('say').textContent=(auto?'자동 연주 · ':'')+s+(full&&!auto?' · 풀콤보!':'');$('pts').textContent=p.toLocaleString();
   $('tally').innerHTML=JN.map((n,i)=>`<span><b>${cnt[i]}</b>${n}</span>`).join('');
   if(!auto&&p>(store.best[mode]||0)){store.best[mode]=p;save()}
-  lastText=`🎄⛄ 양크리스마스송 ❄️ ${mode==='hard'?'매운맛🌶️':'순한맛🍼'} ${p.toLocaleString()}점 ${maxC}콤보 ${r} ${s}`;
+  lastText=`🎄⛄ 양크리스마스송 ❄️ ${NAME[mode]} ${p.toLocaleString()}점 ${maxC}콤보 ${r} ${s}`;
   $('copy').hidden=auto;$('copy').textContent='결과를 텍대로 복사';$('end').hidden=false}
 
-$('easy').onclick=()=>start('easy',false);$('hard').onclick=()=>start('hard',false);$('auto').onclick=()=>start('hard',true);
+$('easy').onclick=()=>start('easy',false);$('hard').onclick=()=>start('hard',false);$('hell').onclick=()=>start('hell',false);$('auto').onclick=()=>start('hard',true);
 $('pause').onclick=pause;$('resume').onclick=resume;$('quit').onclick=$('back').onclick=home;$('again').onclick=()=>start(mode,auto);
 $('copy').onclick=()=>navigator.clipboard.writeText(lastText).then(()=>$('copy').textContent='복사됐어요!',()=>$('copy').textContent='복사가 막혔어요');
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 
 /* input */
-const cv=$('c'),g=cv.getContext('2d'),KEY={KeyD:0,KeyF:1,KeyJ:2,KeyK:3},ptr=new Map();
-addEventListener('keydown',e=>{if(e.code==='Escape'){pause();return}const l=KEY[e.code];if(l===undefined||e.repeat||auto)return;press(l)});
-addEventListener('keyup',e=>{const l=KEY[e.code];if(l!==undefined&&!auto)release(l)});
-cv.addEventListener('pointerdown',e=>{e.preventDefault();if(auto)return;const r=cv.getBoundingClientRect(),l=Math.max(0,Math.min(3,(e.clientX-r.left)/r.width*4|0));ptr.set(e.pointerId,l);try{cv.setPointerCapture(e.pointerId)}catch{}press(l)});
+const cv=$('c'),g=cv.getContext('2d'),ptr=new Map(),laneOf=c=>c.startsWith('Key')?KEYS[N].indexOf(c.slice(3)):-1;
+addEventListener('keydown',e=>{if(e.code==='Escape'){pause();return}const l=laneOf(e.code);if(l<0||e.repeat||auto)return;press(l)});
+addEventListener('keyup',e=>{const l=laneOf(e.code);if(l>=0&&!auto)release(l)});
+cv.addEventListener('pointerdown',e=>{e.preventDefault();if(auto)return;const r=cv.getBoundingClientRect(),l=Math.max(0,Math.min(N-1,(e.clientX-r.left)/r.width*N|0));ptr.set(e.pointerId,l);try{cv.setPointerCapture(e.pointerId)}catch{}press(l)});
 cv.addEventListener('pointermove',e=>{const o=ptr.get(e.pointerId);if(o===undefined||auto||!play||!inZig(now()))return;
-  const r=cv.getBoundingClientRect(),l=Math.max(0,Math.min(3,(e.clientX-r.left)/r.width*4|0));if(l===o)return;ptr.set(e.pointerId,l);if(![...ptr.values()].includes(o))release(o);press(l)});
+  const r=cv.getBoundingClientRect(),l=Math.max(0,Math.min(N-1,(e.clientX-r.left)/r.width*N|0));if(l===o)return;ptr.set(e.pointerId,l);if(![...ptr.values()].includes(o))release(o);press(l)});
 const up=e=>{const l=ptr.get(e.pointerId);if(l===undefined)return;ptr.delete(e.pointerId);if(![...ptr.values()].includes(l))release(l)};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('contextmenu',e=>e.preventDefault());
 
@@ -217,8 +236,8 @@ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.a
 let W=0,H=0,D=1,spr={};
 const size=()=>{D=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*D;cv.height=H*D;spr={}};
 const ro=new ResizeObserver(size);ro.observe(cv);
-const COL=['#e0434b','#2f9a70','#2f9a70','#e0434b'];
-function sprite(e,l){const k=e+l;if(spr[k])return spr[k];const s=Math.min(W/4-10,64),o=document.createElement('canvas');o.width=o.height=s*D;const x=o.getContext('2d');x.scale(D,D);
+const COLS={4:['#e0434b','#2f9a70','#2f9a70','#e0434b'],6:['#e0434b','#2f9a70','#dc9a1a','#dc9a1a','#2f9a70','#e0434b']};let COL=COLS[4];
+function sprite(e,l){const k=e+l;if(spr[k])return spr[k];const s=Math.min(W/N-8,64),o=document.createElement('canvas');o.width=o.height=s*D;const x=o.getContext('2d');x.scale(D,D);
   x.fillStyle='#1d5277';x.beginPath();x.arc(s/2,s/2+2,s/2-2,0,7);x.fill();x.fillStyle=COL[l];x.beginPath();x.arc(s/2,s/2-1,s/2-3,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(s/2,s/2-1,s/2-7,0,7);x.fill();
   x.fillStyle='#000';x.font=`${s*.5}px "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(e,s/2,s/2+1);return spr[k]=o}
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -229,13 +248,13 @@ function snow(p){const dt=Math.min(.05,(p-st)/1000);st=p;sg.clearRect(0,0,sw,sh)
     sg.globalAlpha=.55+f.r*.1;sg.beginPath();sg.arc(f.x*sw+Math.sin(p/1400+f.q)*(still?0:10),f.y*sh,f.r,0,7);sg.fill()}}
 const rs=new ResizeObserver(()=>{sw=sc.width=sc.clientWidth;sh=sc.height=sc.clientHeight});rs.observe(sc);
 function frame(){requestAnimationFrame(frame);snow(performance.now());if(!W)return;
-  const p=performance.now(),t=play?now():-9,w=W/4,Y=H-Math.max(62,H*.14),s=Math.min(w-10,64),trav=mode==='hard'?1.15:1.5;
-  g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);g.fillStyle=night?'#132c56dc':'#2b77a8d9';g.fillRect(0,0,W,H);
-  for(let l=0;l<4;l++){if(l%2){g.fillStyle='#ffffff1f';g.fillRect(l*w,0,w,H)}
+  const p=performance.now(),t=play?now():-9,w=W/N,Y=H-Math.max(62,H*.14),s=Math.min(w-8,64),trav=mode==='hell'?1:mode==='hard'?1.15:1.5;
+  COL=COLS[N];g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);g.fillStyle=night?'#132c56dc':'#2b77a8d9';g.fillRect(0,0,W,H);
+  for(let l=0;l<N;l++){if(l%2){g.fillStyle='#ffffff1f';g.fillRect(l*w,0,w,H)}
     const a=held[l]?1:Math.max(0,1-(p-glow[l])/180);if(a){g.globalAlpha=a*.45;g.fillStyle=COL[l];g.fillRect(l*w,0,w,H);g.globalAlpha=1}}
   g.fillStyle='#fff';g.fillRect(0,Y-5,W,10);g.fillStyle='#d3313c';for(let x=-10;x<W;x+=24){g.beginPath();g.moveTo(x,Y+5);g.lineTo(x+12,Y+5);g.lineTo(x+20,Y-5);g.lineTo(x+8,Y-5);g.fill()}
-  for(let l=0;l<4;l++){g.beginPath();g.arc(l*w+w/2,Y,s/2,0,7);g.fillStyle=held[l]?'#ffc94a':'#fff8ef';g.fill();g.lineWidth=4;g.strokeStyle=COL[l];g.stroke();
-    g.fillStyle=COL[l];g.font='17px Jua,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('DFJK'[l],l*w+w/2,Y+1)}
+  for(let l=0;l<N;l++){g.beginPath();g.arc(l*w+w/2,Y,s/2,0,7);g.fillStyle=held[l]?'#ffc94a':'#fff8ef';g.fill();g.lineWidth=4;g.strokeStyle=COL[l];g.stroke();
+    g.fillStyle=COL[l];g.font='17px Jua,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(KEYS[N][l],l*w+w/2,Y+1)}
   if(play){
     if(t>Z0-trav-.1&&t<Z1+.1){const z=ZIG[mode],q=(Z1-Z0)/(z.length-1),px=l=>l*w+w/2,py=u=>Y-(u-t)/trav*Y,c=Math.max(t,Z0);
       g.save();g.beginPath();g.rect(0,0,W,Y+2);g.clip();
@@ -259,7 +278,7 @@ function frame(){requestAnimationFrame(frame);snow(performance.now());if(!W)retu
   if(p-jt>600)$('judge').textContent='';
   mouth*=.92;const hit=p-sad<350,happy=!hit&&(p-joy<900||!$('end').hidden&&cnt[0]+cnt[1]>cnt[2]+cnt[3]);
   $('mouth').setAttribute('ry',3+mouth*10);$('mouth').setAttribute('display',happy?'none':'inline');$('smile').setAttribute('display',happy?'inline':'none');
-  if(!still)$('body').setAttribute('transform',`translate(0 ${6-mouth*6}) rotate(${hit?Math.sin(p/25)*3:play?t>Z0&&t<Z1?(zigLane(t)-1.5)*7:Math.sin(t*5.75)*2.5:Math.sin(p/700)*1.5} 120 220)`);
+  if(!still)$('body').setAttribute('transform',`translate(0 ${6-mouth*6}) rotate(${hit?Math.sin(p/25)*3:play?t>Z0&&t<Z1?(zigLane(t)/(N-1)-.5)*21:Math.sin(t*5.75)*2.5:Math.sin(p/700)*1.5} 120 220)`);
 }
 showHome();requestAnimationFrame(frame);
 }
