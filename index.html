@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <title>양크리스마스송</title>
-<meta name="claude:search" content="A Christmas rhythm game with four lanes, or six on the hardest level, set to a short sung recording. Winter emoji notes fall in time with the song; the player taps lanes or presses D F J K (S D F J K L for six lanes), holds long notes, and gets a score and a rank. A zigzag sled section asks for a sliding finger. A button switches the scene between day and night. Snow falls over a Seoul shopping street with a decorated tree, dressed for Christmas while a cartoon singer in a white puffer jacket smiles softly at good timing. Also: beat game, tap game, 리듬게임.">
+<meta name="claude:search" content="A Christmas rhythm game with four lanes, or six on the hardest level, set to a short sung recording. Winter emoji notes fall in time with the song; the player taps lanes or presses D F J K (S D F J K L for six lanes), holds long notes, and gets a score and a rank. A zigzag sled section asks for a sliding finger. A tap-along test sets the timing by itself. A button switches the scene between day and night. Snow falls over a Seoul shopping street with a decorated tree, dressed for Christmas while a cartoon singer in a white puffer jacket smiles softly at good timing. Also: beat game, tap game, 리듬게임.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
 <style>
@@ -76,7 +76,7 @@ main{position:relative;height:100%;max-width:540px;margin:auto;display:flex;flex
 </main>
 <canvas id="snow" aria-hidden="true"></canvas>
 <style>
-.ov{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:#1d5277b8;padding:16px;overflow:auto}
+.ov{position:fixed;inset:0;z-index:5;display:grid;place-items:safe center;background:#1d5277b8;padding:16px;overflow:auto}
 .ov[hidden]{display:none}
 .card{width:100%;max-width:380px;background:var(--snow);color:var(--ink);border-radius:28px;padding:24px 22px;text-align:center}
 .card h1,.card h2{margin:0;font-size:36px;line-height:1.1;color:var(--red)}
@@ -87,6 +87,10 @@ main{position:relative;height:100%;max-width:540px;margin:auto;display:flex;flex
 .card .q{background:#dbe9f3;color:var(--ink)}.wide{width:100%;margin-top:10px}
 .sync{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:14px}
 .sync button{min-height:44px;width:48px;padding:0}.sync span{width:128px;font-size:15px}
+.card #tap{width:170px;height:170px;border-radius:50%;font-size:30px;margin:12px auto;display:block;box-shadow:0 8px 0 #8f1220;touch-action:none}.card #tap.on{transform:translateY(6px);box-shadow:0 2px 0 #8f1220}
+.card #tap[hidden]{display:none}
+#dots{display:flex;justify-content:center;gap:8px;height:16px}#dots i{width:14px;height:14px;border-radius:50%;background:#dbe9f3}#dots i.on{background:var(--gold)}
+#calmsg{min-height:3em}
 #rank{font-size:58px;line-height:1.1;display:block}
 #pts{font-size:30px;display:block}
 #tally{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:14px}#tally b{display:block;font-size:23px}
@@ -101,8 +105,12 @@ main{position:relative;height:100%;max-width:540px;margin:auto;display:flex;flex
 <button id="auto" class="q wide">자동 연주 구경하기</button>
 <button id="sky" class="q wide">배경: 낮 ☀️</button>
 <div class="sync"><button class="q" id="sm" aria-label="판정 빠르게">−</button><span id="sv"></span><button class="q" id="sp" aria-label="판정 늦게">+</button></div>
+<button id="calgo" class="q wide">박자 자동으로 맞추기 🎯</button>
 <p class="small" id="best"></p>
 </div></div>
+<div class="ov" id="cal" hidden><div class="card"><h2>박자 자동 보정</h2><p id="calmsg" aria-live="polite"></p>
+<button id="tap">톡!</button><div id="dots"></div>
+<button id="calre" class="wide" hidden>다시 재기</button><button id="calx" class="q wide">취소</button></div></div>
 <div class="ov" id="paused" hidden><div class="card"><h2>잠깐 멈춤</h2><button id="resume" class="wide">이어서 부르기</button><button id="quit" class="q wide">처음으로</button></div></div>
 <div class="ov" id="end" hidden><div class="card"><b id="rank"></b><p id="say"></p><b id="pts"></b><p id="tally"></p>
 <button id="again" class="wide">한 번 더</button><button id="copy" class="q wide">결과를 텍대로 복사</button><button id="back" class="q wide">처음으로</button></div></div>
@@ -173,7 +181,7 @@ let night=false;
 const setSky=()=>{night=store.bg===2;document.documentElement.classList.toggle('night',night);$('sky').textContent=night?'배경: 밤 🌙':'배경: 낮 ☀️'};
 $('sky').onclick=()=>{store.bg=night?1:2;save();setSky()};setSky();
 const showHome=()=>{$('sv').textContent='박자 보정 '+(store.off>0?'+':'')+store.off+'ms';
-  $('best').textContent=Object.keys(store.best).length?'최고 점수  '+[['easy','순한맛'],['hard','매운맛'],['hell','핵매운맛']].filter(([k])=>store.best[k]).map(([k,n])=>n+' '+store.best[k].toLocaleString()).join(' · '):'박자가 어긋나면 − + 로 맞춰요 (블루투스 이어폰)'};
+  $('best').textContent=Object.keys(store.best).length?'최고 점수  '+[['easy','순한맛'],['hard','매운맛'],['hell','핵매운맛']].filter(([k])=>store.best[k]).map(([k,n])=>n+' '+store.best[k].toLocaleString()).join(' · '):'박자가 어긋나면 자동으로 맞추거나 − + 로 조절해요'};
 $('sm').onclick=()=>{store.off=Math.max(-300,store.off-20);save();showHome()};
 $('sp').onclick=()=>{store.off=Math.min(300,store.off+20);save();showHome()};
 
@@ -221,6 +229,31 @@ $('easy').onclick=()=>start('easy',false);$('hard').onclick=()=>start('hard',fal
 $('pause').onclick=pause;$('resume').onclick=resume;$('quit').onclick=$('back').onclick=home;$('again').onclick=()=>start(mode,auto);
 $('copy').onclick=()=>navigator.clipboard.writeText(lastText).then(()=>$('copy').textContent='복사됐어요!',()=>$('copy').textContent='복사가 막혔어요');
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+
+/* tap calibration: 4 beeps to listen, 8 beeps to tap along with */
+let calT=0,calOn=false,taps=[],oscs=[],calTimer=0;const GAP=.7,LISTEN=4,COUNT=8;
+const dots=n=>$('dots').innerHTML=Array.from({length:COUNT},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('');
+function calStop(){calOn=false;clearInterval(calTimer);oscs.forEach(o=>{try{o.stop()}catch{}});oscs=[]}
+async function calStart(){run++;const id=run;calStop();$('home').hidden=true;$('cal').hidden=false;$('calre').hidden=true;$('tap').hidden=false;$('calx').textContent='취소';dots(0);$('calmsg').textContent='소리 준비 중…';
+  try{await load()}catch{$('calmsg').textContent='소리를 켜지 못했어요. 새로고침하고 다시 해 주세요';return}
+  if(id!==run||$('cal').hidden)return;
+  $('calmsg').innerHTML='삑 소리가 12번 나요.<br>소리에 맞춰 버튼을 톡톡 치세요';taps=[];calT=ac.currentTime+.8;
+  for(let i=0;i<LISTEN+COUNT;i++){const o=ac.createOscillator(),v=ac.createGain(),t=calT+i*GAP;o.frequency.value=i%4?880:1320;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(.35,t+.004);v.gain.exponentialRampToValueAtTime(.0001,t+.09);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+.1);oscs.push(o)}
+  calOn=true;calTimer=setInterval(()=>{if(ac.currentTime>calT+(LISTEN+COUNT-1)*GAP+.55+(ac.outputLatency||0))calEnd()},60)}
+function calTap(){if(!calOn)return;$('tap').classList.add('on');setTimeout(()=>$('tap').classList.remove('on'),90);
+  const t=ac.currentTime-calT-(ac.outputLatency||0),i=Math.round(t/GAP);if(i<LISTEN||i>=LISTEN+COUNT||taps.some(a=>a.i===i))return;taps.push({i,d:t-i*GAP});dots(taps.length)}
+function calEnd(){calStop();$('tap').hidden=true;$('calre').hidden=false;
+  const mid=a=>{const b=[...a].sort((x,y)=>x-y),h=b.length>>1;return b.length%2?b[h]:(b[h-1]+b[h])/2};
+  if(taps.length<5){$('calmsg').innerHTML='톡톡 친 횟수가 부족해요.<br>소리에 맞춰 끝까지 쳐 주세요';$('calx').textContent='처음으로';return}
+  const d=taps.map(a=>a.d),m=mid(d);
+  if(mid(d.map(x=>Math.abs(x-m)))>.06){$('calmsg').innerHTML='치는 간격이 들쭉날쭉해서 못 맞췄어요.<br>한 번만 다시 해볼까요?';$('calx').textContent='처음으로';return}
+  store.off=Math.max(-300,Math.min(300,Math.round(m*100)*10));save();
+  $('calmsg').innerHTML=`${store.off>0?'+':''}${store.off}ms로 맞췄어요!<br>이 기기에 저장했어요 🎄`;$('calx').textContent='완료'}
+function calClose(){run++;calStop();$('cal').hidden=true;$('home').hidden=false;showHome()}
+$('calgo').onclick=$('calre').onclick=calStart;$('calx').onclick=calClose;
+$('tap').addEventListener('pointerdown',e=>{e.preventDefault();calTap()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!$('cal').hidden)calClose()});
+addEventListener('keydown',e=>{if($('cal').hidden)return;if(e.code==='Escape')calClose();else if(calOn&&!e.repeat&&(e.code==='Space'||e.code.startsWith('Key'))){e.preventDefault();calTap()}});
 
 /* input */
 const cv=$('c'),g=cv.getContext('2d'),ptr=new Map(),laneOf=c=>c.startsWith('Key')?KEYS[N].indexOf(c.slice(3)):-1;
